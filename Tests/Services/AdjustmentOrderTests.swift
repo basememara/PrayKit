@@ -7,7 +7,7 @@
 //
 
 import Foundation
-import PrayCore
+@testable import PrayCore
 import Testing
 
 /// A day the user's own time adjustments put out of order names the adjustments, not the calculation settings.

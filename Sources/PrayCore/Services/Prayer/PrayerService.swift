@@ -28,7 +28,7 @@ public extension PrayerAPI {
         public let fajrDegrees: Double?
         public let maghribDegrees: Double?
         public let ishaDegrees: Double?
-        public let adjustments: PrayerAdjustments?
+        public private(set) var adjustments: PrayerAdjustments?
         public let polarResolution: PolarResolution
         public let filter: PrayerFilter
 
@@ -86,34 +86,16 @@ public extension PrayerAPI {
             )
         }
 
-        /// The same request with every time adjustment at zero, its other choices kept, or `nil` when it moves no time.
-        public var withoutAdjustmentMinutes: Self? {
-            guard let adjustments, [adjustments.fajr, adjustments.sunrise, adjustments.dhuhr, adjustments.asr, adjustments.maghrib, adjustments.isha].contains(where: { $0 != 0 })
-            else { return nil }
+        /// The same request with the user's time adjustments removed, as Reset leaves them, or `nil` when it has none.
+        var withoutAdjustmentMinutes: Self? {
+            guard let adjustments else { return nil }
 
-            return Self(
-                coordinates: coordinates,
-                timeZone: timeZone,
-                method: method,
-                jurisprudence: jurisprudence,
-                elevation: elevation,
-                fajrDegrees: fajrDegrees,
-                maghribDegrees: maghribDegrees,
-                ishaDegrees: ishaDegrees,
-                adjustments: PrayerAdjustments(
-                    fajr: 0,
-                    sunrise: 0,
-                    dhuhr: 0,
-                    asr: 0,
-                    maghrib: 0,
-                    isha: 0,
-                    isFajrSunriseRelative: adjustments.isFajrSunriseRelative,
-                    isIshaMaghribRelative: adjustments.isIshaMaghribRelative,
-                    elevation: adjustments.elevation
-                ),
-                polarResolution: polarResolution,
-                filter: filter
-            )
+            let unadjusted = PrayerAdjustments(adjustmentMinutes: nil, adjustmentElevation: adjustments.elevation)
+            guard adjustments != unadjusted else { return nil }
+
+            var request = self
+            request.adjustments = unadjusted
+            return request
         }
     }
 }

@@ -199,8 +199,8 @@ extension PrayerDayRuleTests {
             try await fixture.prayerManager.fetch(at: try place.firstNoon(), with: try place.request())
         }
 
-        guard case .invalidTimes = error else {
-            Issue.record("Expected invalid times, got \(String(describing: error))")
+        guard case .timetableUnavailable = error else {
+            Issue.record("Expected no timetable, got \(String(describing: error))")
             return
         }
     }

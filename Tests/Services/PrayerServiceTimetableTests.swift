@@ -159,8 +159,8 @@ extension PrayerServiceTimetableTests {
         }
 
         // Then
-        guard case .invalidTimes = error else {
-            Issue.record("Expected invalid times, got \(String(describing: error))")
+        guard case .timetableUnavailable = error else {
+            Issue.record("Expected no timetable, got \(String(describing: error))")
             return
         }
     }
@@ -180,8 +180,8 @@ extension PrayerServiceTimetableTests {
         }
 
         // Then
-        guard case .invalidTimes = error else {
-            Issue.record("Expected invalid times, got \(String(describing: error))")
+        guard case .timetableUnavailable = error else {
+            Issue.record("Expected no timetable, got \(String(describing: error))")
             return
         }
 

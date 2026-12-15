@@ -61,8 +61,29 @@ struct AdjustmentOrderTests {
     }
 
     @Test
+    func aMissingTimetableDayIsNotRetriedWithoutTheAdjustments() async throws {
+        let service = MissingDayService()
+        let manager = PrayerManager(service: service, log: fixture.log)
+
+        await #expect(throws: PrayError.self) {
+            try await manager.fetch(for: try Self.manama.firstNoon(), with: try Self.manama.request())
+        }
+        #expect(await service.calls == 1)
+    }
+
+    @Test
     func aRequestWithNoMinutesHasNothingToRemove() throws {
         let request = try DayFixture("Manama", 26.2285, 50.5860, "Asia/Bahrain", .muslimWorldLeague, 2026, 11, 27).request()
         #expect(request.withoutAdjustmentMinutes == nil)
+    }
+}
+
+/// A timetable without the day, counting the times it was asked.
+private actor MissingDayService: PrayerService {
+    private(set) var calls = 0
+
+    func calculate(for date: Date, using calendar: Calendar, with request: PrayerAPI.Request) async throws -> [PrayerTime] {
+        calls += 1
+        throw PrayError.timetableUnavailable
     }
 }

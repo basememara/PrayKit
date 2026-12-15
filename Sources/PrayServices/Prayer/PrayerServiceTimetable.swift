@@ -54,7 +54,7 @@ public extension PrayerServiceTimetable {
         let todaysTable = await store.days(holding: date, using: calendar, for: request)
         let onToday = { (clock: TimetableClock) in clock.date(on: today, using: calendar) }
 
-        guard let prayerTimes = todaysTable[today] else { throw PrayError.invalidTimes }
+        guard let prayerTimes = todaysTable[today] else { throw PrayError.timetableUnavailable }
         let asr = request.jurisprudence == .hanafi ? prayerTimes.asrHanafi ?? prayerTimes.asr : prayerTimes.asr
 
         guard var fajrTime = onToday(prayerTimes.fajr),
@@ -65,7 +65,7 @@ public extension PrayerServiceTimetable {
               var ishaTime = onToday(prayerTimes.isha)
         else {
             log.error("Could not initialize prayer times from the timetable.")
-            throw PrayError.invalidTimes
+            throw PrayError.timetableUnavailable
         }
 
         // Tomorrow's Fajr comes from today's table, or from the next one on a table's last day
@@ -78,7 +78,7 @@ public extension PrayerServiceTimetable {
               var tomorrowSunriseTime = tomorrowPrayers.sunrise.date(on: tomorrow, using: calendar)
         else {
             log.error("Could not initialize tomorrow prayer times from the timetable.")
-            throw PrayError.invalidTimes
+            throw PrayError.timetableUnavailable
         }
 
         // Apply user adjustments if applicable; tomorrow's are applied the same way, so Isha ends where its Fajr begins

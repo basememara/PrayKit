@@ -3,17 +3,17 @@
 # now 2026-10-12 20:41:00+0800 (30 minutes after Isha)  budget 7  iqama update origin -
 # requests in the order they are added, then the removals; a payload of prayer_time alone carries the body's own prayer
 entry	kind	fire	body	sound	level	category	payload
-2026-10-12-isha-iqama-reminder	add	2026-10-12 20:50:00+0800	iqama isha 2026-10-12 20:11:00+0800 34200s 10m	iqama2.m4a	timeSensitive	reminderCategory	prayer_time
-2026-10-12-midnight	add	2026-10-13 00:22:00+0800	prayer midnight 2026-10-13 00:22:00+0800 6360s	tone.m4a	timeSensitive	reminderCategory	prayer_time
-2026-10-12-midnight-reminder	add	2026-10-13 00:12:00+0800	reminder midnight 2026-10-13 00:22:00+0800 6360s 10m	beep.m4a	timeSensitive	reminderCategory	prayer_time
-2026-10-12-lastThird	add	2026-10-13 02:08:00+0800	prayer lastThird 2026-10-13 02:08:00+0800 12780s	chime.m4a	timeSensitive	reminderCategory	prayer_time
-2026-10-12-lastThird-reminder	add	2026-10-13 01:48:00+0800	reminder lastThird 2026-10-13 02:08:00+0800 12780s 20m	tone.m4a	timeSensitive	reminderCategory	prayer_time
-2026-10-13-fajr	add	2026-10-13 05:41:00+0800	prayer fajr 2026-10-13 05:41:00+0800 4620s	al.aqsa-short.m4a	timeSensitive	mainCategory	prayer_time
-2026-10-13-fajr-iqama-reminder	add	2026-10-13 05:51:00+0800	iqama fajr 2026-10-13 05:41:00+0800 4620s 10m	iqama2.m4a	timeSensitive	reminderCategory	prayer_time
+2026-10-12-isha-iqama-reminder	add	2026-10-12 20:50:00+0800	iqama isha 2026-10-12 20:11:00+0800 34680s 10m	iqama2.m4a	timeSensitive	reminderCategory	prayer_time
+2026-10-12-midnight	add	2026-10-13 00:26:00+0800	prayer midnight 2026-10-13 00:26:00+0800 6420s	tone.m4a	timeSensitive	reminderCategory	prayer_time
+2026-10-12-midnight-reminder	add	2026-10-13 00:16:00+0800	reminder midnight 2026-10-13 00:26:00+0800 6420s 10m	beep.m4a	timeSensitive	reminderCategory	prayer_time
+2026-10-12-lastThird	add	2026-10-13 02:13:00+0800	prayer lastThird 2026-10-13 02:13:00+0800 12960s	chime.m4a	timeSensitive	reminderCategory	prayer_time
+2026-10-12-lastThird-reminder	add	2026-10-13 01:53:00+0800	reminder lastThird 2026-10-13 02:13:00+0800 12960s 20m	tone.m4a	timeSensitive	reminderCategory	prayer_time
+2026-10-13-fajr	add	2026-10-13 05:49:00+0800	prayer fajr 2026-10-13 05:49:00+0800 4080s	al.aqsa-short.m4a	timeSensitive	mainCategory	prayer_time
+2026-10-13-fajr-iqama-reminder	add	2026-10-13 05:59:00+0800	iqama fajr 2026-10-13 05:49:00+0800 4080s 10m	iqama2.m4a	timeSensitive	reminderCategory	prayer_time
 update-interval-iqama-reminder	add	2026-10-19 20:41:00+0800	iqamaUpdate	default	passive	reminderCategory	origin_at 2026-10-12 20:41:00+0800
-calibrate	add	2026-10-12 17:41:00+0800	calibrate	default	-	calibrateCategory	prayer_request_hash 2026-10-12|2026-10-19
+calibrate	add	2026-10-12 17:49:00+0800	calibrate	default	-	calibrateCategory	prayer_request_hash 2026-10-12|2026-10-19
 calibrate-beacon	add	region 3.139,101.687 75000m	beacon	default	-	beaconCategory	coordinates 3.139,101.687
-shortcuts	4	isha 10-12 20:11:00	midnight 10-13 00:22:00	lastThird 10-13 02:08:00	fajr 10-13 05:41:00
-firstScheduled	2026-10-13 00:22:00+0800
-lastScheduled	2026-10-13 05:41:00+0800
+shortcuts	4	isha 10-12 20:11:00	midnight 10-13 00:26:00	lastThird 10-13 02:13:00	fajr 10-13 05:49:00
+firstScheduled	2026-10-13 00:26:00+0800
+lastScheduled	2026-10-13 05:49:00+0800
 requested	8

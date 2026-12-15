@@ -46,7 +46,11 @@ extension CalculationParameters {
         case .singapore:
             self = Adhan.CalculationMethod.singapore.params
         case .jakim:
+            // Adhan's .malaysia until it ships (batoulapps/adhan-swift#106): Singapore's with Fajr at 18° and sunrise a
+            // minute earlier, which brings Fajr from about 9 minutes early to within 3 minutes of e-solat
             self = Adhan.CalculationMethod.singapore.params
+            self.fajrAngle = 18
+            self.adjustments.sunrise = -1
         case .indonesia:
             self = Adhan.CalculationMethod.other.params
             // https://github.com/cpfair/pebble-qibla-www/blob/master/praytimes.py

@@ -136,7 +136,23 @@ public extension Settings {
         alarms.contains(prayer) && preAdhanMinutes[prayer] > 0
     }
 
+    /// The alarms to ring after `date`, leaving out the one skipped.
     func alarmTimes(in days: [PrayerDay], after date: Date) -> [PrayerAlarm] {
+        allAlarmTimes(in: days, after: date).filter { !isSkipped($0) }
+    }
+
+    /// The first alarm after `date`, skipped or not: the one Skip Next Alarm skips, or brings back.
+    func nextAlarm(in days: [PrayerDay], after date: Date) -> PrayerAlarm? {
+        allAlarmTimes(in: days, after: date).min { $0.date < $1.date }
+    }
+
+    /// Whether an alarm is the one skipped. A skip names its prayer and roughly its time, so it still holds when the
+    /// alarm moves a little (an adjustment, a new reminder time) and never reaches the same prayer on another day.
+    func isSkipped(_ alarm: PrayerAlarm) -> Bool {
+        skippedAlarm.map { $0.prayer == alarm.prayer && abs($0.date.timeIntervalSince(alarm.date)) < 6 * 3600 } ?? false
+    }
+
+    private func allAlarmTimes(in days: [PrayerDay], after date: Date) -> [PrayerAlarm] {
         days.flatMap(\.times)
             .filter { ringsAlarm(for: $0.type) }
             .map { PrayerAlarm(prayer: $0.type, date: $0.dateInterval.start - .minutes(preAdhanMinutes[$0.type])) }

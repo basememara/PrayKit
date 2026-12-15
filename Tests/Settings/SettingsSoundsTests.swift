@@ -249,6 +249,42 @@ struct SettingsSoundsTests {
     }
 
     @Test
+    func skippingTheNextAlarmLeavesOnlyThatOneOut() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let hours: [(Prayer, Double)] = [(.fajr, 5), (.sunrise, 6.5), (.dhuhr, 12)]
+        let days = (0..<2).map { day in
+            PrayerDay(
+                date: start + Double(day) * 86400,
+                times: hours.map { PrayerTime(type: $0.0, dateInterval: DateInterval(start: start + Double(day) * 86400 + $0.1 * 3600, duration: 3600)) },
+                tomorrow: []
+            )
+        }
+
+        var settings = Settings()
+        settings.alarms = [.fajr, .sunrise]
+        settings.preAdhanMinutes[.fajr] = 45
+        settings.preAdhanMinutes[.sunrise] = 20
+
+        // Up during Fajr, before the Sunrise alarm: the next one is this morning's Sunrise
+        let awake = start + 5.5 * 3600
+        let next = try #require(settings.nextAlarm(in: days, after: awake))
+        #expect(next == PrayerAlarm(prayer: .sunrise, date: start + 6.5 * 3600 - 20 * 60))
+
+        settings.skippedAlarm = next
+        #expect(settings.alarmTimes(in: days, after: awake) == [
+            PrayerAlarm(prayer: .fajr, date: start + 86400 + 5 * 3600 - 45 * 60),
+            PrayerAlarm(prayer: .sunrise, date: start + 86400 + 6.5 * 3600 - 20 * 60)
+        ])
+        // The skip is still the next alarm, so the control can bring it back
+        #expect(settings.nextAlarm(in: days, after: awake) == next)
+
+        // A reminder moved by ten minutes keeps the skip; tomorrow's Sunrise is never skipped by it
+        settings.preAdhanMinutes[.sunrise] = 30
+        #expect(settings.alarmTimes(in: days, after: awake).map(\.prayer) == [.fajr, .sunrise])
+        #expect(settings.alarmTimes(in: days, after: awake).last?.date == start + 86400 + 6.5 * 3600 - 30 * 60)
+    }
+
+    @Test
     func silencingTheAdhansLeavesTonesOffAndSunriseAlone() {
         var settings = Settings()
         settings.setSound(.alert, for: .asr)

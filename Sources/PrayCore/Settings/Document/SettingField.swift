@@ -51,7 +51,8 @@ extension Settings {
         SettingField(.isFullAdhanEnabled, \.isFullAdhanEnabled, .bool, synced: false),
         SettingField(.alarms, \.alarms, .json, synced: false),
         SettingField(.isPlacePinned, \.isPlacePinned, .bool, synced: false),
-        SettingField(.clearsOneNotification, \.clearsOneNotification, .bool, synced: false)
+        SettingField(.clearsOneNotification, \.clearsOneNotification, .bool, synced: false),
+        SettingField(.skippedAlarm, optional: \.skippedAlarm, .json, synced: false)
     ]
 }
 
@@ -109,10 +110,11 @@ struct SettingField<Value: Codable & Equatable & Sendable>: AnySettingField {
     init<Wrapped>(
         _ key: SettingKey,
         optional keyPath: WritableKeyPath<Settings, Wrapped?> & Sendable,
-        _ codec: FieldCodec<Wrapped>
+        _ codec: FieldCodec<Wrapped>,
+        synced: Bool = true
     ) where Value == Wrapped? {
         self.key = key
-        self.isSynced = true
+        self.isSynced = synced
         self.keyPath = keyPath
         decode = { codec.decode($0).map { Optional($0) } }
         encode = { $0.flatMap(codec.encode) }

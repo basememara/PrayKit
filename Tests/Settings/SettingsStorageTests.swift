@@ -42,6 +42,7 @@ extension SettingsStorageTests {
         expected.alarms = Settings().alarms
         expected.isPlacePinned = Settings().isPlacePinned
         expected.clearsOneNotification = Settings().clearsOneNotification
+        expected.skippedAlarm = Settings().skippedAlarm
 
         let state = storage.load()
         #expect(state.document.settings == expected)

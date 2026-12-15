@@ -116,6 +116,8 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Whether clearing one prayer notification leaves the others, for someone who keeps them as a checklist; off,
     /// they all clear together.
     public var clearsOneNotification = false
+    /// The one alarm skipped without turning its switch off, for someone already up before it rings.
+    public var skippedAlarm: PrayerAlarm?
 
     public init() {}
 }
@@ -163,6 +165,7 @@ public enum SettingKey: String, CaseIterable, Sendable {
     case alarms
     case isPlacePinned
     case clearsOneNotification
+    case skippedAlarm
 }
 
 public extension SettingKey {

@@ -8,7 +8,7 @@
 
 import Foundation.NSDate
 
-public struct PrayerAlarm: Hashable, Sendable {
+public struct PrayerAlarm: Codable, Hashable, Sendable {
     public let prayer: Prayer
     public let date: Date
 

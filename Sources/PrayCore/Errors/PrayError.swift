@@ -12,6 +12,8 @@ public enum PrayError: Error {
     case invalidParameters
     case invalidTimes
     case invalidElevation
+    /// The user's time adjustments put the day's prayers out of order, which the calculation alone keeps in order.
+    case invalidAdjustments
     case locationDenied
     case locationFailure
     case noInternet

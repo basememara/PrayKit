@@ -282,7 +282,7 @@ private extension PrayerManager {
 private extension PrayerManager {
     func fetch(for date: Date, using calendar: Calendar, with request: PrayerAPI.Request) async throws -> PrayerDay {
         let prayerService = timetables[request.method] ?? service
-        let times = try await prayerService.calculate(for: date, using: calendar, with: request)
+        let times = try await calculate(for: date, using: calendar, with: request, on: prayerService)
 
         // A service with no times for a day ends a range there, as one that throws does
         guard !times.isEmpty else {
@@ -294,8 +294,33 @@ private extension PrayerManager {
         return PrayerDay(
             date: date.startOfDay(using: calendar),
             times: times.sorted(by: \.dateInterval.start),
-            tomorrow: try await prayerService.calculate(for: date.tomorrow(using: calendar), using: calendar, with: request).sorted(by: \.dateInterval.start)
+            tomorrow: try await calculate(for: date.tomorrow(using: calendar), using: calendar, with: request, on: prayerService)
+                .sorted(by: \.dateInterval.start)
         )
+    }
+
+    /// The service's times, with a day its time adjustments alone put out of order reported as `invalidAdjustments`,
+    /// so the user is sent to the adjustments rather than to the calculation settings.
+    func calculate(
+        for date: Date,
+        using calendar: Calendar,
+        with request: PrayerAPI.Request,
+        on prayerService: PrayerService
+    ) async throws -> [PrayerTime] {
+        do {
+            return try await prayerService.calculate(for: date, using: calendar, with: request)
+        } catch let error as PrayError {
+            let isOutOfOrder = switch error {
+            case .invalidElevation, .invalidTimes: true
+            default: false
+            }
+
+            guard isOutOfOrder, let unadjusted = request.withoutAdjustmentMinutes,
+                  (try? await prayerService.calculate(for: date, using: calendar, with: unadjusted)) != nil
+            else { throw error }
+
+            throw PrayError.invalidAdjustments
+        }
     }
 }
 

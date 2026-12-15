@@ -51,7 +51,7 @@ public extension Settings {
     /// pre-adhan reminder, so its alert and the reminder's don't arrive together, or 30 minutes before the prayer
     /// without one. Fajr has none, so nothing wakes the night: its window is the one before sunrise, when Fajr's time
     /// runs out. The iqama follows the iqama timer, as the countdown faces do, and the next prayer comes from the
-    /// window's own day, tomorrow's Fajr after Isha.
+    /// window's own day as the countdowns take it: tomorrow's Fajr after Isha, or its sunrise with Sunrise after Isha on.
     func prayerWindows(in prayerDays: [PrayerDay], from now: Date, using calendar: Calendar) -> [PrayerWindow] {
         prayerDays
             .flatMap { day in
@@ -68,7 +68,7 @@ private extension Settings {
     /// `nil` only for a day without the day after it, which has no prayer to point to after Isha.
     func window(for prayerTime: PrayerTime, in day: PrayerDay, using calendar: Calendar) -> PrayerWindow? {
         let time = prayerTime.dateInterval.start
-        guard let next = day.next(at: time) else { return nil }
+        guard let next = day.next(at: time, sunriseAfterIsha: sunriseAfterIsha) else { return nil }
 
         let reminderMinutes = preAdhanMinutes[prayerTime.type]
         let leadMinutes = reminderMinutes > 0 ? reminderMinutes + 5 : 30

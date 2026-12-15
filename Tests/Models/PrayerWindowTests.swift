@@ -153,6 +153,18 @@ extension PrayerWindowTests {
     }
 
     @Test
+    func ishaPointsToTomorrowsSunriseWithSunriseAfterIshaOn() throws {
+        var settings = Settings()
+        settings.sunriseAfterIsha = true
+
+        let windows = settings.prayerWindows(in: [day], from: hour(0), using: calendar)
+        let isha = try #require(windows.first { $0.prayer == .isha })
+
+        #expect(isha.next.prayer == .sunrise)
+        #expect(isha.next.time == hour(30.5))
+    }
+
+    @Test
     func anIshaAfterMidnightStillPointsToTheFajrAfterIt() throws {
         let day = PrayerDay(date: start, times: PrayerTime.day(from: start, ishaAt: 24.5), tomorrow: PrayerTime.day(from: start + 24 * 3600))
         let windows = Settings().prayerWindows(in: [day], from: hour(0), using: calendar)

@@ -44,7 +44,7 @@ let package = Package(
                 "PrayServices"
             ],
             path: "Tests",
-            exclude: ["Snapshots"],
+            exclude: ["Authorities", "Snapshots"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .target(

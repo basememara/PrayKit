@@ -152,10 +152,15 @@ public extension Settings {
         skippedAlarm.map { $0.prayer == alarm.prayer && abs($0.date.timeIntervalSince(alarm.date)) < 6 * 3600 } ?? false
     }
 
+    /// A prayer time's alarm, at its reminder time, or `nil` when it rings none.
+    func alarm(for prayerTime: PrayerTime) -> PrayerAlarm? {
+        guard ringsAlarm(for: prayerTime.type) else { return nil }
+        return PrayerAlarm(prayer: prayerTime.type, date: prayerTime.dateInterval.start - .minutes(preAdhanMinutes[prayerTime.type]))
+    }
+
     private func allAlarmTimes(in days: [PrayerDay], after date: Date) -> [PrayerAlarm] {
         days.flatMap(\.times)
-            .filter { ringsAlarm(for: $0.type) }
-            .map { PrayerAlarm(prayer: $0.type, date: $0.dateInterval.start - .minutes(preAdhanMinutes[$0.type])) }
+            .compactMap(alarm(for:))
             .filter { $0.date > date }
     }
 

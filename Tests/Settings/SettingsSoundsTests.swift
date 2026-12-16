@@ -285,6 +285,29 @@ struct SettingsSoundsTests {
     }
 
     @Test
+    func aPrayerTimesAlarmIsAtItsReminderTimeAndMatchesItsSkip() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let sunrise = PrayerTime(type: .sunrise, dateInterval: DateInterval(start: start + 6.5 * 3600, duration: 3600))
+        let tomorrowsSunrise = PrayerTime(type: .sunrise, dateInterval: DateInterval(start: start + 86400 + 6.5 * 3600, duration: 3600))
+        let dhuhr = PrayerTime(type: .dhuhr, dateInterval: DateInterval(start: start + 12 * 3600, duration: 3600))
+
+        var settings = Settings()
+        settings.alarms = [.sunrise, .dhuhr]
+        settings.preAdhanMinutes[.sunrise] = 20
+        settings.preAdhanMinutes[.dhuhr] = 0
+
+        let alarm = try #require(settings.alarm(for: sunrise))
+        #expect(alarm == PrayerAlarm(prayer: .sunrise, date: start + 6.5 * 3600 - 20 * 60))
+        // Dhuhr's switch is on, but with no reminder time it rings nothing
+        #expect(settings.alarm(for: dhuhr) == nil)
+
+        let tomorrows = try #require(settings.alarm(for: tomorrowsSunrise))
+        settings.skippedAlarm = alarm
+        #expect(settings.isSkipped(alarm))
+        #expect(!settings.isSkipped(tomorrows))
+    }
+
+    @Test
     func silencingTheAdhansLeavesTonesOffAndSunriseAlone() {
         var settings = Settings()
         settings.setSound(.alert, for: .asr)

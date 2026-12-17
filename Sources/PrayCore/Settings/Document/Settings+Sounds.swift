@@ -146,10 +146,18 @@ public extension Settings {
         allAlarmTimes(in: days, after: date).min { $0.date < $1.date }
     }
 
-    /// Whether an alarm is the one skipped. A skip names its prayer and roughly its time, so it still holds when the
-    /// alarm moves a little (an adjustment, a new reminder time) and never reaches the same prayer on another day.
+    /// Whether an alarm is skipped. A skip names its prayer and roughly its time, so it still holds when the alarm moves a
+    /// little (an adjustment, a new reminder time) and never reaches the same prayer on another day.
     func isSkipped(_ alarm: PrayerAlarm) -> Bool {
-        skippedAlarm.map { $0.prayer == alarm.prayer && abs($0.date.timeIntervalSince(alarm.date)) < 6 * 3600 } ?? false
+        skippedAlarms.contains { $0.isSkip(of: alarm) }
+    }
+
+    /// Skips an alarm or brings it back, leaving every other alarm's skip alone; skips for alarms long past are dropped.
+    mutating func setSkipped(_ isSkipped: Bool, for alarm: PrayerAlarm, at now: Date) {
+        skippedAlarms = skippedAlarms.filter { $0.date > now - PrayerAlarm.skipReach && !$0.isSkip(of: alarm) }
+        if isSkipped {
+            skippedAlarms.insert(alarm)
+        }
     }
 
     /// A prayer time's alarm, at its reminder time, or `nil` when it rings none.

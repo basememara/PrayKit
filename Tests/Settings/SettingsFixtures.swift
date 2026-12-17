@@ -60,7 +60,7 @@ extension Settings {
         settings.alarms = [.fajr, .sunrise]
         settings.isPlacePinned = true
         settings.clearsOneNotification = true
-        settings.skippedAlarm = PrayerAlarm(prayer: .sunrise, date: Date(timeIntervalSince1970: 1_800_020_000))
+        settings.skippedAlarms = [PrayerAlarm(prayer: .sunrise, date: Date(timeIntervalSince1970: 1_800_020_000))]
         settings.pickedPlace = TimeZone(identifier: "Asia/Kuala_Lumpur").map {
             Place(coordinates: Coordinates(latitude: 3.139, longitude: 101.687), timeZone: $0, regionName: "Kuala Lumpur", fixedAt: Date(timeIntervalSince1970: 1_800_000_000))
         }
@@ -77,7 +77,7 @@ extension Settings {
         settings.alarms = Settings().alarms
         settings.isPlacePinned = Settings().isPlacePinned
         settings.clearsOneNotification = Settings().clearsOneNotification
-        settings.skippedAlarm = Settings().skippedAlarm
+        settings.skippedAlarms = Settings().skippedAlarms
         return settings
     }
 }

@@ -17,3 +17,12 @@ public struct PrayerAlarm: Codable, Hashable, Sendable {
         self.date = date
     }
 }
+
+extension PrayerAlarm {
+    /// How far a skip reaches from the alarm it named: past a small move of the alarm, never to another day's.
+    static let skipReach: TimeInterval = 6 * 3600
+
+    func isSkip(of alarm: PrayerAlarm) -> Bool {
+        prayer == alarm.prayer && abs(date.timeIntervalSince(alarm.date)) < Self.skipReach
+    }
+}

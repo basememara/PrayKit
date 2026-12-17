@@ -52,7 +52,7 @@ extension Settings {
         SettingField(.alarms, \.alarms, .json, synced: false),
         SettingField(.isPlacePinned, \.isPlacePinned, .bool, synced: false),
         SettingField(.clearsOneNotification, \.clearsOneNotification, .bool, synced: false),
-        SettingField(.skippedAlarm, optional: \.skippedAlarm, .json, synced: false)
+        SettingField(.skippedAlarms, \.skippedAlarms, .json, synced: false)
     ]
 }
 

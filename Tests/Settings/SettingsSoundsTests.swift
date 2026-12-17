@@ -270,7 +270,7 @@ struct SettingsSoundsTests {
         let next = try #require(settings.nextAlarm(in: days, after: awake))
         #expect(next == PrayerAlarm(prayer: .sunrise, date: start + 6.5 * 3600 - 20 * 60))
 
-        settings.skippedAlarm = next
+        settings.setSkipped(true, for: next, at: awake)
         #expect(settings.alarmTimes(in: days, after: awake) == [
             PrayerAlarm(prayer: .fajr, date: start + 86400 + 5 * 3600 - 45 * 60),
             PrayerAlarm(prayer: .sunrise, date: start + 86400 + 6.5 * 3600 - 20 * 60)
@@ -302,9 +302,32 @@ struct SettingsSoundsTests {
         #expect(settings.alarm(for: dhuhr) == nil)
 
         let tomorrows = try #require(settings.alarm(for: tomorrowsSunrise))
-        settings.skippedAlarm = alarm
+        settings.setSkipped(true, for: alarm, at: start)
         #expect(settings.isSkipped(alarm))
         #expect(!settings.isSkipped(tomorrows))
+    }
+
+    @Test
+    func eachAlarmIsSkippedOnItsOwn() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let fajr = PrayerAlarm(prayer: .fajr, date: start + 4.25 * 3600)
+        let sunrise = PrayerAlarm(prayer: .sunrise, date: start + 6.25 * 3600)
+        let tomorrowsFajr = PrayerAlarm(prayer: .fajr, date: start + 86400 + 4.25 * 3600)
+        var settings = Settings()
+
+        settings.setSkipped(true, for: sunrise, at: start)
+        settings.setSkipped(true, for: fajr, at: start)
+        #expect(settings.isSkipped(fajr))
+        #expect(settings.isSkipped(sunrise))
+
+        // Bringing one back leaves the other skipped, matched by prayer and roughly its time
+        settings.setSkipped(false, for: PrayerAlarm(prayer: .fajr, date: fajr.date + 10 * 60), at: start)
+        #expect(!settings.isSkipped(fajr))
+        #expect(settings.isSkipped(sunrise))
+
+        // A skip long past is dropped on the next change, so the set never grows
+        settings.setSkipped(true, for: tomorrowsFajr, at: start + 86400)
+        #expect(settings.skippedAlarms == [tomorrowsFajr])
     }
 
     @Test

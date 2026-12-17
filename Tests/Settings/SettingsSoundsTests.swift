@@ -269,6 +269,8 @@ struct SettingsSoundsTests {
         let awake = start + 5.5 * 3600
         let next = try #require(settings.nextAlarm(in: days, after: awake))
         #expect(next == PrayerAlarm(prayer: .sunrise, date: start + 6.5 * 3600 - 20 * 60))
+        // Asked for Fajr's, it's tomorrow's, this morning's having rung
+        #expect(settings.nextAlarm(in: days, after: awake, of: .fajr) == PrayerAlarm(prayer: .fajr, date: start + 86400 + 5 * 3600 - 45 * 60))
 
         settings.setSkipped(true, for: next, at: awake)
         #expect(settings.alarmTimes(in: days, after: awake) == [
